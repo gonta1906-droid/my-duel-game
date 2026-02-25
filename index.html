@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duel Mini App</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body { font-family: sans-serif; background: #1c1c1c; color: white; text-align: center; padding: 20px; }
+        .card { background: #2b2b2b; border-radius: 15px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+        .btn { background: #0088cc; color: white; border: none; padding: 15px 30px; border-radius: 10px; font-size: 18px; cursor: pointer; margin-top: 20px; width: 100%; }
+        .btn:active { transform: scale(0.98); }
+        h1 { color: #0088cc; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🎮 Дуель Зірок</h1>
+        <p>Ти готовий позмагатися за 10 ⭐️?</p>
+        <div id="user-info"></div>
+        <button class="btn" onclick="startGame()">ШУКАТИ СУПЕРНИКА</button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Розгорнути на весь екран
+
+        // Покажемо ім'я користувача з Telegram
+        document.getElementById('user-info').innerText = "Гравець: " + tg.initDataUnsafe.user.first_name;
+
+        function startGame() {
+            // Передаємо дані назад у бот
+            tg.sendData("start_duel");
+            tg.close(); // Закриваємо міні-ап після вибору
+        }
+    </script>
+</body>
+</html>
