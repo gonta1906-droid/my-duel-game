@@ -1,37 +1,143 @@
 <!DOCTYPE html>
-<html>
+<html lang="uk">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Duel Mini App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Duel Stars Premium</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        body { font-family: sans-serif; background: #1c1c1c; color: white; text-align: center; padding: 20px; }
-        .card { background: #2b2b2b; border-radius: 15px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
-        .btn { background: #0088cc; color: white; border: none; padding: 15px 30px; border-radius: 10px; font-size: 18px; cursor: pointer; margin-top: 20px; width: 100%; }
-        .btn:active { transform: scale(0.98); }
-        h1 { color: #0088cc; }
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --accent-color: #38bdf8;
+            --text-color: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at top, #1e293b, #0f172a);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .stars-count {
+            font-size: 24px;
+            color: #fbbf24;
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+        }
+
+        .main-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 30px;
+            width: 100%;
+            max-width: 320px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            animation: scaleIn 0.5s ease;
+        }
+
+        .btn-search {
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-search:active {
+            transform: scale(0.95);
+        }
+
+        .loader {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 30%;
+            height: 100%;
+            background: var(--accent-color);
+            animation: loading 2s infinite linear;
+        }
+
+        @keyframes loading {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(300%); }
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
     </style>
 </head>
 <body>
-    <div class="card">
-        <h1>🎮 Дуель Зірок</h1>
-        <p>Ти готовий позмагатися за 10 ⭐️?</p>
-        <div id="user-info"></div>
-        <button class="btn" onclick="startGame()">ШУКАТИ СУПЕРНИКА</button>
+    <div class="header">
+        <h1 style="margin: 0; font-size: 28px;">Duel Stars</h1>
+        <div class="stars-count">⭐️ <span id="user-stars">10</span></div>
+    </div>
+
+    <div class="main-card" id="start-screen">
+        <div style="font-size: 50px; margin-bottom: 20px;">🎮</div>
+        <h2 style="margin-top: 0;">Готовий до дуелі?</h2>
+        <p style="color: #94a3b8; font-size: 14px; margin-bottom: 25px;">
+            Знайди суперника та доведи, що ти найрозумніший!
+        </p>
+        
+        <button class="btn-search" onclick="startSearch()">ШУКАТИ СУПЕРНИКА</button>
+
+        <div class="loader" id="search-loader">
+            <p style="font-size: 14px; color: var(--accent-color);">Пошук суперника...</p>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
     </div>
 
     <script>
         const tg = window.Telegram.WebApp;
-        tg.expand(); // Розгорнути на весь екран
+        tg.expand();
+        tg.headerColor = '#1e293b';
 
-        // Покажемо ім'я користувача з Telegram
-        document.getElementById('user-info').innerText = "Гравець: " + tg.initDataUnsafe.user.first_name;
-
-        function startGame() {
-            // Передаємо дані назад у бот
-            tg.sendData("start_duel");
-            tg.close(); // Закриваємо міні-ап після вибору
+        function startSearch() {
+            document.querySelector('.btn-search').style.display = 'none';
+            document.getElementById('search-loader').style.display = 'block';
+            
+            // Легка вібрація при натисканні
+            tg.HapticFeedback.impactOccurred('medium');
+            
+            // Відправляємо дані боту
+            tg.sendData("find_opp");
         }
     </script>
 </body>
